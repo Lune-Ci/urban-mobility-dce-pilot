@@ -1,0 +1,50 @@
+================================================================================
+URBAN MOBILITY CO2 DISCLOSURE DCE — DESIGN AUDIT & PRE-FIELDING POWER REPORT
+================================================================================
+
+1. DESIGN MATRIX DIAGNOSTICS (16 Choice Cards, 2 Blocks of 8)
+   Design Rank                : 6 / 6 (Full Rank)
+   Max |Pairwise Correlation| : 0.4880
+   Strict Dominance Violations: 0 / 16 cards
+   Analytical D-Error (0-prior)  : 0.1765 (Condition # = 11757.35)
+   Analytical D-Error (cal-prior): 0.5430 (Condition # = 11471.72)
+
+2. CO2 ATTRIBUTE BALANCE BY BLOCK
+   
+    Eco-label A (21.5g) No CO2 info Numerical (21.5g)
+  1                   5           6                 5
+  2                   5           5                 6
+
+3. SYNTHETIC PILOT CONDITIONAL LOGIT (N = 240, 1,920 Tasks) — HETEROGENEITY MODEL
+                        coef exp(coef)    se(coef)           z     Pr(>|z|)
+co2_num            0.1721562 1.1878633 0.172708247   0.9968034 3.188599e-01
+co2_label          0.7467387 2.1101072 0.166654380   4.4807627 7.437677e-06
+co2_num_x_aware    0.2497767 1.2837388 0.201766178   1.2379515 2.157341e-01
+co2_label_x_aware  0.5570196 1.7454626 0.179354880   3.1056843 1.898393e-03
+cost_eur          -0.8047094 0.4472178 0.057880370 -13.9029769 6.076069e-44
+time_min          -0.1280369 0.8798209 0.008852705 -14.4630289 2.074636e-47
+wait_long         -0.8099642 0.4448740 0.136599002  -5.9295028 3.038534e-09
+crowded           -0.4870739 0.6144216 0.112503402  -4.3294146 1.495062e-05
+opt_out           -2.2702604 0.1032853 0.294149776  -7.7180423 1.181300e-14
+
+4. KRINSKY-ROBB WTP RECOVERY (EUR / 5 km Trip)
+                              Metric True_Value Est_Median      CI_low
+      Numerical CO2\n(Low Awareness)     0.5500  0.2099701 -0.19669298
+     Numerical CO2\n(High Awareness)     0.9250  0.5336462  0.08502165
+  Eco-Label A + CO2\n(Low Awareness)     1.0500  0.9343074  0.51266196
+ Eco-Label A + CO2\n(High Awareness)     1.7375  1.6285379  1.20134060
+   CI_high
+ 0.6408762
+ 0.9633936
+ 1.3651790
+ 2.0946997
+
+Implied Value of Travel Time (VOT): 9.55 EUR/hour (95% CI: [8.09, 11.34])
+
+5. MONTE CARLO SAMPLE-SIZE POWER TABLE (% rejecting H0 at alpha = 0.05)
+ Sample_N H1_Numerical H1_EcoLabel H2_Framing H4_Awareness
+       80        62.50         100      78.75        36.25
+      120        80.00         100      92.50        57.50
+      160        96.25         100      96.25        63.75
+      240       100.00         100     100.00        87.50
+      320       100.00         100     100.00        95.00
