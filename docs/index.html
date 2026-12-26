@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enquête Mobilité Étudiante · Urban Mobility DCE</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --ink: #1a202c;
+      --muted: #5a6577;
+      --border: #d8dee6;
+      --navy: #14365d;
+      --navy-light: #edf3fa;
+      --green: #16794c;
+      --green-bg: #e7f6ee;
+      --green-border: #8ad1ae;
+      --blue-bg: #eef4fb;
+      --blue-border: #9bc0e6;
+      --gray-bg: #f1f3f5;
+      --danger: #b91c1c;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .topbar-title { font-size: 0.95rem; font-weight: 600; }
+    .lang-toggle {
+      display: flex;
+      gap: 6px;
+    }
+    .lang-btn {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .lang-btn.active { background: #fff; color: var(--navy); }
+    .progress-wrap {
+      height: 5px;
+      background: #dce3ec;
+      width: 100%;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--green);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .container {
+      max-width: 720px;
+      margin: 18px auto 40px auto;
+      padding: 0 14px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    h1 { font-size: 1.35rem; margin: 0 0 8px 0; color: var(--navy); }
+    h2 { font-size: 1.12rem; margin: 0 0 10px 0; color: var(--navy); }
+    p { margin: 0 0 12px 0; font-size: 0.96rem; }
+    .small { font-size: 0.86rem; color: var(--muted); }
+    .badge-test {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .ademe-box {
+      background: var(--navy-light);
+      border-left: 4px solid var(--navy);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin: 12px 0;
+      font-size: 0.91rem;
+    }
+    .ademe-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .ademe-item {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+    .ademe-item .val { font-weight: 700; font-size: 1rem; color: var(--navy); }
+    .ademe-item.low .val { color: var(--green); }
+    .cheap-talk {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      padding: 10px 13px;
+      border-radius: 8px;
+      font-size: 0.89rem;
+      margin: 12px 0;
+    }
+    .form-group { margin-bottom: 14px; }
+    label.q-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    .check-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+    .check-row input { margin-top: 3px; transform: scale(1.15); }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0;
+    }
+    @media (max-width: 580px) {
+      .cards-grid { grid-template-columns: 1fr; }
+      .ademe-grid { grid-template-columns: 1fr; }
+    }
+    .choice-card {
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .choice-card:hover { border-color: var(--navy); }
+    .choice-card.selected {
+      border-color: var(--navy);
+      background: var(--navy-light);
+      box-shadow: 0 0 0 2px rgba(20, 54, 93, 0.15);
+    }
+    .opt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .opt-name { font-weight: 700; font-size: 1.02rem; color: var(--navy); }
+    .radio-dot {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 2px solid #94a3b8;
+      display: inline-block;
+    }
+    .choice-card.selected .radio-dot {
+      border-color: var(--navy);
+      background: radial-gradient(var(--navy) 45%, #fff 50%);
+    }
+    .co2-pill {
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .co2-none {
+      background: var(--gray-bg);
+      color: var(--muted);
+      border: 1px dashed #cbd5e1;
+      font-weight: 500;
+    }
+    .co2-num {
+      background: var(--blue-bg);
+      color: #164e85;
+      border: 1px solid var(--blue-border);
+    }
+    .co2-label {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1.5px solid var(--green-border);
+    }
+    .eco-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--green);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.82rem;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .attr-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.92rem;
+    }
+    .attr-row:last-child { border-bottom: none; }
+    .attr-k { color: var(--muted); }
+    .attr-v { font-weight: 600; text-align: right; }
+    .optout-card {
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fafbfc;
+      margin-top: 6px;
+    }
+    .optout-card:hover { border-color: var(--navy); }
+    .optout-card.selected {
+      border-color: var(--navy);
+      background: var(--navy-light);
+    }
+    .optout-card.selected .radio-dot {
+      border-color: var(--navy);
+      background: radial-gradient(var(--navy) 45%, #fff 50%);
+    }
+    .likert-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #fcfdff;
+    }
+    .likert-scale {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .likert-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .likert-btn.selected {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .likert-anchors {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .btn-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 11px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--navy); color: #fff; flex: 1; }
+    .btn-primary:hover { background: #0f2947; }
+    .btn-secondary { background: #e2e8f0; color: var(--ink); }
+    .btn-green { background: var(--green); color: #fff; }
+    .err-msg {
+      color: var(--danger);
+      font-size: 0.87rem;
+      font-weight: 600;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+    .step-tag {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-title" id="topTitle">Université de Montpellier · Étude Mobilité DCE</div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="btnFR" onclick="setLang('fr')">FR</button>
+      <button class="lang-btn" id="btnEN" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <div class="container">
+    <div class="panel" id="app"></div>
+  </div>
+
+<script>
+// ============================================================================
+// CONFIGURATION (Optional: paste your Google Apps Script / Formspree / Worker URL)
+// Leave empty "" for local testing & instant CSV download matching 01_design_audit_and_power.R
+// ============================================================================
+const SUBMIT_ENDPOINT = "https://script.google.com/macros/s/AKfycbxC7yRhAZYnrwMhpjPXWGoy4hvn6d4yI4Fyl-aXg2uCog1l2bAP498jq8J9F6fVsOlNFA/exec";
+
+// ============================================================================
+// EXACT 16 CHOICE CARDS (100% MATCHING Report Table A2 & data/choice_cards_16.csv)
+// co2: 0 = No CO2 info, 1 = Numerical (21.5 g CO2e), 2 = Eco-label A (21.5 g CO2e)
+// wait: 0 = <= 5 min, 1 = 10-15 min | crowded: 0 = Seated, 1 = Crowded
+// ============================================================================
+const CARDS = [
+  // BLOCK 1
+  { block:1, card:1, card_id:1,  A:{co2:0,cost:1.5,time:15,wait:1,crowded:1}, B:{co2:1,cost:0.0,time:25,wait:1,crowded:1} },
+  { block:1, card:2, card_id:2,  A:{co2:1,cost:3.0,time:40,wait:1,crowded:0}, B:{co2:0,cost:3.0,time:40,wait:0,crowded:0} },
+  { block:1, card:3, card_id:3,  A:{co2:0,cost:1.5,time:40,wait:0,crowded:0}, B:{co2:1,cost:3.0,time:40,wait:0,crowded:1} },
+  { block:1, card:4, card_id:4,  A:{co2:2,cost:3.0,time:15,wait:1,crowded:1}, B:{co2:1,cost:1.5,time:25,wait:0,crowded:1} },
+  { block:1, card:5, card_id:5,  A:{co2:0,cost:0.0,time:15,wait:1,crowded:0}, B:{co2:2,cost:0.0,time:25,wait:0,crowded:1} },
+  { block:1, card:6, card_id:6,  A:{co2:2,cost:0.0,time:40,wait:0,crowded:0}, B:{co2:0,cost:1.5,time:15,wait:1,crowded:0} },
+  { block:1, card:7, card_id:7,  A:{co2:1,cost:0.0,time:25,wait:0,crowded:0}, B:{co2:2,cost:0.0,time:15,wait:1,crowded:1} },
+  { block:1, card:8, card_id:8,  A:{co2:2,cost:1.5,time:40,wait:1,crowded:0}, B:{co2:0,cost:3.0,time:25,wait:0,crowded:1} },
+  // BLOCK 2
+  { block:2, card:1, card_id:9,  A:{co2:1,cost:1.5,time:15,wait:1,crowded:1}, B:{co2:2,cost:3.0,time:25,wait:1,crowded:0} },
+  { block:2, card:2, card_id:10, A:{co2:2,cost:1.5,time:25,wait:0,crowded:0}, B:{co2:0,cost:0.0,time:15,wait:1,crowded:1} },
+  { block:2, card:3, card_id:11, A:{co2:1,cost:0.0,time:15,wait:1,crowded:0}, B:{co2:2,cost:1.5,time:15,wait:0,crowded:0} },
+  { block:2, card:4, card_id:12, A:{co2:1,cost:0.0,time:40,wait:1,crowded:1}, B:{co2:0,cost:1.5,time:25,wait:0,crowded:1} },
+  { block:2, card:5, card_id:13, A:{co2:0,cost:0.0,time:40,wait:0,crowded:1}, B:{co2:1,cost:3.0,time:25,wait:0,crowded:0} },
+  { block:2, card:6, card_id:14, A:{co2:2,cost:3.0,time:40,wait:1,crowded:1}, B:{co2:0,cost:3.0,time:25,wait:1,crowded:0} },
+  { block:2, card:7, card_id:15, A:{co2:0,cost:0.0,time:40,wait:0,crowded:0}, B:{co2:1,cost:3.0,time:15,wait:1,crowded:0} },
+  { block:2, card:8, card_id:16, A:{co2:2,cost:1.5,time:40,wait:0,crowded:1}, B:{co2:1,cost:3.0,time:15,wait:0,crowded:1} }
+];
+
+const I18N = {
+  fr: {
+    topTitle: "Université de Montpellier · Étude Mobilité DCE",
+    welcomeH1: "Vitesse, budget ou empreinte carbone ?",
+    welcomeP1: "Bonjour ! Dans le cadre d'un projet de recherche en économie de l'environnement à l'Université de Montpellier, nous étudions les choix de déplacements quotidiens des étudiants (durée : 3 à 4 minutes).",
+    welcomeP2: "Vos réponses sont strictement anonymes et réservées à l'analyse académique (conforme au RGPD). Il n'y a ni bonne ni mauvaise réponse.",
+    consentLabel: "J'accepte de participer volontairement à cette enquête anonyme.",
+    q1a: "1. Êtes-vous actuellement étudiant(e) dans l'enseignement supérieur en France ?",
+    yes: "Oui", no: "Non",
+    q1b: "2. Dans quelle ville étudiez-vous principalement ?",
+    cityMtp: "Montpellier", cityOtherFr: "Autre ville universitaire en France", cityAbroad: "Hors de France",
+    cityPlaceholder: "Nom de la ville (optionnel)",
+    startBtn: "Continuer",
+    calTag: "Mise en situation (trajet de 5 km)",
+    calH2: "Avant de commencer les 8 cartes de choix",
+    calP1: "Imaginez effectuer un aller simple typique de 5 km en ville (entre votre logement, le campus et le centre-ville). Sur chaque carte, vous comparez deux options de trajet (Option A et Option B) ainsi que votre habitude actuelle.",
+    ademeTitle: "Repères officiels ADEME Base Empreinte® pour un trajet de 5 km :",
+    tramLbl: "Tramway", evLbl: "Voiture électrique (solo)", carLbl: "Voiture thermique (solo)",
+    cheapTalk: "Conseil important : dans les questionnaires hypothétiques, on a parfois tendance à choisir l'option la plus « verte » même si l'on n'accepterait pas ce prix ou ce temps dans la vraie vie. Répondez en pensant à votre vrai budget étudiant et à vos horaires de cours !",
+    calAck: "J'ai lu le scénario de 5 km et je répondrai selon mes contraintes réelles.",
+    beginCards: "Commencer les 8 choix",
+    cardTag: (n) => `Choix ${n} sur 8`,
+    cardPrompt: "Pour ce trajet quotidien de 5 km, quelle option choisissez-vous ?",
+    co2None: "Aucune information CO₂ affichée",
+    co2Num: "Émissions : 21,5 g CO₂e",
+    co2Label: "Éco-label A · 21,5 g CO₂e (Très bas carbone)",
+    kCost: "Coût (aller simple)",
+    kTime: "Temps de trajet",
+    kWait: "Accès & attente",
+    kComf: "Confort à bord",
+    waitShort: "5 min ou moins",
+    waitLong: "10 à 15 min",
+    comfSeated: "Place assise / confortable",
+    comfCrowded: "Debout / forte affluence",
+    optOutTitle: "Je conserve mon habitude actuelle",
+    optOutSub: "Aucune des deux options ci-dessus ne me convient",
+    prevBtn: "Retour",
+    nextBtn: "Suivant",
+    envTag: "Partie 2 sur 3 · Sensibilité environnementale",
+    envH2: "Votre point de vue sur l'environnement (4 questions)",
+    envItems: [
+      "Le changement climatique est l'un des problèmes les plus urgents de notre époque.",
+      "Je tiens compte de l'impact environnemental dans mes choix quotidiens.",
+      "Réduire les émissions de CO₂ liées à mes déplacements personnels est important pour moi.",
+      "Je suis prêt(e) à modifier mes habitudes de transport si une alternative est nettement moins polluante."
+    ],
+    likertLow: "1 = Pas du tout d'accord",
+    likertHigh: "5 = Tout à fait d'accord",
+    socTag: "Partie 3 sur 3 · Profil étudiant (anonyme)",
+    socH2: "Dernières informations pour l'analyse statistique",
+    qAge: "Âge",
+    qGender: "Genre",
+    genders: [["female","Femme"],["male","Homme"],["nonbinary","Non-binaire"],["na","Ne souhaite pas répondre"]],
+    qBudget: "Budget mensuel disponible (hors loyer)",
+    budgets: [["lt300","Moins de 300 €"],["300_500","300 € à 500 €"],["500_800","500 € à 800 €"],["gt800","Plus de 800 €"],["na","Ne souhaite pas répondre"]],
+    qMode: "Votre mode de transport principal au quotidien",
+    modes: [["tram_bus","Tramway ou bus"],["walk","Marche à pied"],["bike","Vélo ou trottinette"],["car","Voiture personnelle / covoiturage"],["other","Autre"]],
+    qPass: "Avez-vous un abonnement transports en commun (ex. Pass Gratuité TaM ou abonnement étudiant) ?",
+    qCar: "Permis de conduire et accès à une voiture",
+    cars: [["no_license","Pas de permis"],["license_no_car","Permis sans accès régulier à une voiture"],["license_car","Permis avec accès régulier à une voiture"]],
+    submitBtn: "Envoyer mes réponses",
+    errRequired: "Veuillez répondre à tous les champs obligatoires avant de continuer.",
+    errChoice: "Veuillez sélectionner Option A, Option B ou votre habitude actuelle.",
+    doneH1: "Merci beaucoup pour votre participation !",
+    doneP1: "Vos réponses anonymes ont bien été enregistrées.",
+    doneLocalNote: "Mode local / prévisualisation (aucun serveur distant configuré) : vous pouvez télécharger le CSV au format long prêt pour le script R survival::clogit.",
+    dlBtn: "Télécharger le CSV (format R clogit)",
+    restartBtn: "Nouvelle réponse (test)",
+    selectPlaceholder: "-- Choisir --"
+  },
+  en: {
+    topTitle: "Université de Montpellier · Urban Mobility DCE",
+    welcomeH1: "Speed, budget, or carbon footprint?",
+    welcomeP1: "Hello! As part of an environmental economics research project at the Université de Montpellier, we study how university students make daily urban travel choices (3–4 minutes).",
+    welcomeP2: "Your responses are strictly anonymous and used solely for academic research (GDPR compliant). There are no right or wrong answers.",
+    consentLabel: "I agree to participate voluntarily in this anonymous survey.",
+    q1a: "1. Are you currently enrolled in higher education in France?",
+    yes: "Yes", no: "No",
+    q1b: "2. In which city do you mainly study?",
+    cityMtp: "Montpellier", cityOtherFr: "Another French university city", cityAbroad: "Outside France",
+    cityPlaceholder: "City name (optional)",
+    startBtn: "Continue",
+    calTag: "Travel scenario (5 km trip)",
+    calH2: "Before starting the 8 choice cards",
+    calP1: "Imagine making a typical 5 km one-way urban trip (between home, campus, and city center). On each card, compare two travel options (Option A and Option B) alongside your usual travel habit.",
+    ademeTitle: "Official ADEME Base Empreinte® benchmarks for a 5 km trip:",
+    tramLbl: "Tramway", evLbl: "Solo electric car", carLbl: "Solo thermal car",
+    cheapTalk: "Important reminder: in hypothetical surveys, people sometimes choose the 'greenest' option even when they would not pay that price or time in real life. Please answer based on your real monthly budget and class schedule!",
+    calAck: "I have read the 5 km scenario and will answer based on my real constraints.",
+    beginCards: "Start the 8 choice cards",
+    cardTag: (n) => `Choice ${n} of 8`,
+    cardPrompt: "For this 5 km daily trip, which option do you choose?",
+    co2None: "No CO₂ information shown",
+    co2Num: "Emissions: 21.5 g CO₂e",
+    co2Label: "Eco-label A · 21.5 g CO₂e (Very low carbon)",
+    kCost: "Trip cost (one-way)",
+    kTime: "Travel time",
+    kWait: "Access & wait time",
+    kComf: "On-board comfort",
+    waitShort: "5 min or less",
+    waitLong: "10 to 15 min",
+    comfSeated: "Seated / comfortable",
+    comfCrowded: "Standing / crowded",
+    optOutTitle: "I keep my usual travel habit",
+    optOutSub: "Neither Option A nor Option B suits me",
+    prevBtn: "Back",
+    nextBtn: "Next",
+    envTag: "Part 2 of 3 · Environmental awareness",
+    envH2: "Your views on the environment (4 items)",
+    envItems: [
+      "Climate change is one of the most urgent issues of our time.",
+      "I take environmental impact into account in my daily consumption choices.",
+      "Reducing CO₂ emissions from my personal daily trips is important to me.",
+      "I am willing to adjust my travel habits when a significantly lower-carbon option is available."
+    ],
+    likertLow: "1 = Strongly disagree",
+    likertHigh: "5 = Strongly agree",
+    socTag: "Part 3 of 3 · Student profile (anonymous)",
+    socH2: "Final questions for statistical analysis",
+    qAge: "Age",
+    qGender: "Gender",
+    genders: [["female","Female"],["male","Male"],["nonbinary","Non-binary"],["na","Prefer not to say"]],
+    qBudget: "Monthly living budget (excluding rent)",
+    budgets: [["lt300","Under 300 €"],["300_500","300 € to 500 €"],["500_800","500 € to 800 €"],["gt800","Over 800 €"],["na","Prefer not to say"]],
+    qMode: "Your main daily urban transport mode",
+    modes: [["tram_bus","Tram or bus"],["walk","Walking"],["bike","Bicycle or scooter"],["car","Private car / carpool"],["other","Other"]],
+    qPass: "Do you hold a local public transit pass (e.g., Montpellier free pass or student pass)?",
+    qCar: "Driver's license and car access",
+    cars: [["no_license","No driver's license"],["license_no_car","License without regular car access"],["license_car","License with regular car access"]],
+    submitBtn: "Submit my answers",
+    errRequired: "Please answer all required fields before continuing.",
+    errChoice: "Please select Option A, Option B, or your usual travel habit.",
+    doneH1: "Thank you very much for participating!",
+    doneP1: "Your anonymous responses have been recorded.",
+    doneLocalNote: "Local / preview mode (no remote endpoint configured): you can download the long-format CSV ready for your R survival::clogit script.",
+    dlBtn: "Download CSV (R clogit schema)",
+    restartBtn: "New test response",
+    selectPlaceholder: "-- Select --"
+  }
+};
+
+// State
+const params = new URLSearchParams(window.location.search);
+let lang = params.get("lang") === "en" ? "en" : "fr";
+const isAdminTest = params.get("admin") === "test";
+const isLocalFile = window.location.protocol === "file:";
+const showTestTools = isAdminTest || (isLocalFile && !SUBMIT_ENDPOINT);
+const forcedBlock = parseInt(params.get("block"), 10);
+let assignedBlock = (forcedBlock === 1 || forcedBlock === 2) ? forcedBlock : (Math.random() < 0.5 ? 1 : 2);
+let blockCards = CARDS.filter(c => c.block === assignedBlock);
+
+let state = {
+  resp_id: "R_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+  started_at: Date.now(),
+  step: 0, // 0=welcome, 1=calibration, 2..9=8 cards, 10=env, 11=socio, 12=done
+  consent: false,
+  in_france: "",
+  city_group: "",
+  city_text: "",
+  cheap_talk_ack: false,
+  choices: {},      // card_id -> "A" | "B" | "OptOut"
+  card_rts: {},     // card_id -> ms
+  card_entered_at: null,
+  env: [null, null, null, null],
+  age: "",
+  gender: "",
+  budget_band: "",
+  usual_mode: "",
+  has_transit_pass: "",
+  car_access: "",
+  submitting: false,
+  submitted_ok: false,
+  submit_err: ""
+};
+
+function setLang(l) {
+  lang = l;
+  document.getElementById("btnFR").classList.toggle("active", l === "fr");
+  document.getElementById("btnEN").classList.toggle("active", l === "en");
+  document.getElementById("topTitle").textContent = I18N[lang].topTitle;
+  render();
+}
+
+function fmtCost(v) {
+  return lang === "fr" ? v.toFixed(2).replace(".", ",") + " €" : v.toFixed(2) + " €";
+}
+
+function renderCo2(tier, t) {
+  if (tier === 0) return `<div class="co2-pill co2-none"><span>${t.co2None}</span></div>`;
+  if (tier === 1) return `<div class="co2-pill co2-num"><span>${t.co2Num}</span></div>`;
+  return `<div class="co2-pill co2-label"><span class="eco-badge">A</span><span>${t.co2Label}</span></div>`;
+}
+
+function renderOptionCard(label, opt, selected, t) {
+  return `
+    <div class="choice-card ${selected ? 'selected' : ''}" onclick="selectChoice('${label}')">
+      <div>
+        <div class="opt-header">
+          <span class="opt-name">Option ${label}</span>
+          <span class="radio-dot"></span>
+        </div>
+        ${renderCo2(opt.co2, t)}
+      </div>
+      <div>
+        <div class="attr-row"><span class="attr-k">${t.kCost}</span><span class="attr-v">${fmtCost(opt.cost)}</span></div>
+        <div class="attr-row"><span class="attr-k">${t.kTime}</span><span class="attr-v">${opt.time} min</span></div>
+        <div class="attr-row"><span class="attr-k">${t.kWait}</span><span class="attr-v">${opt.wait ? t.waitLong : t.waitShort}</span></div>
+        <div class="attr-row"><span class="attr-k">${t.kComf}</span><span class="attr-v">${opt.crowded ? t.comfCrowded : t.comfSeated}</span></div>
+      </div>
+    </div>
+  `;
+}
+
+function selectChoice(val) {
+  const card = blockCards[state.step - 2];
+  state.choices[card.card_id] = val;
+  if (state.card_entered_at) {
+    state.card_rts[card.card_id] = (state.card_rts[card.card_id] || 0) + (Date.now() - state.card_entered_at);
+    state.card_entered_at = Date.now();
+  }
+  render();
+}
+
+function setLikert(idx, val) {
+  state.env[idx] = val;
+  render();
+}
+
+function showError(msg) {
+  const el = document.getElementById("errBox");
+  if (el) el.textContent = msg;
+}
+
+function goNext() {
+  const t = I18N[lang];
+  if (state.step === 0) {
+    if (!state.consent || !state.in_france || !state.city_group) return showError(t.errRequired);
+  } else if (state.step === 1) {
+    if (!state.cheap_talk_ack) return showError(t.errRequired);
+    state.card_entered_at = Date.now();
+  } else if (state.step >= 2 && state.step <= 9) {
+    const card = blockCards[state.step - 2];
+    if (!state.choices[card.card_id]) return showError(t.errChoice);
+    state.card_entered_at = Date.now();
+  } else if (state.step === 10) {
+    if (state.env.some(v => v === null)) return showError(t.errRequired);
+  } else if (state.step === 11) {
+    if (!state.age || !state.gender || !state.budget_band || !state.usual_mode || !state.has_transit_pass || !state.car_access) {
+      return showError(t.errRequired);
+    }
+    submitSurvey();
+    return;
+  }
+  state.step += 1;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  render();
+}
+
+function goBack() {
+  if (state.step > 0) {
+    state.step -= 1;
+    if (state.step >= 2 && state.step <= 9) state.card_entered_at = Date.now();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    render();
+  }
+}
+
+function buildLongRows() {
+  const duration_sec = Math.round((Date.now() - state.started_at) / 1000);
+  const env_score = Number((state.env.reduce((a, b) => a + b, 0) / 4).toFixed(2));
+  const high_aware = env_score >= 4.0 ? 1 : 0; // Recalculated on full sample median in R
+  const vals = Object.values(state.choices);
+  const straightline_flag = (vals.length === 8 && new Set(vals).size === 1) ? 1 : 0;
+  const rows = [];
+
+  for (const c of blockCards) {
+    const chosen = state.choices[c.card_id];
+    const rt = state.card_rts[c.card_id] || 0;
+    const alts = [
+      { alt: "A", o: c.A, opt_out: 0 },
+      { alt: "B", o: c.B, opt_out: 0 },
+      { alt: "OptOut", o: { co2: 0, cost: 0, time: 0, wait: 0, crowded: 0 }, opt_out: 1 }
+    ];
+    for (const item of alts) {
+      rows.push({
+        resp_id: state.resp_id,
+        test_mode: showTestTools ? 1 : 0,
+        lang: lang,
+        in_france: state.in_france === "yes" ? 1 : 0,
+        city_group: state.city_group,
+        city_text: state.city_text.replace(/,/g, " "),
+        block: c.block,
+        card_id: c.card_id,
+        card_in_block: c.card,
+        alt: item.alt,
+        co2_num: item.o.co2 === 1 ? 1 : 0,
+        co2_label: item.o.co2 === 2 ? 1 : 0,
+        cost_eur: item.o.cost.toFixed(2),
+        time_min: item.o.time,
+        wait_long: item.o.wait,
+        crowded: item.o.crowded,
+        opt_out: item.opt_out,
+        choice: chosen === item.alt ? 1 : 0,
+        card_rt_ms: rt,
+        duration_sec: duration_sec,
+        straightline_flag: straightline_flag,
+        env_1: state.env[0], env_2: state.env[1], env_3: state.env[2], env_4: state.env[3],
+        env_score: env_score,
+        high_aware: high_aware,
+        age: state.age,
+        gender: state.gender,
+        budget_band: state.budget_band,
+        usual_mode: state.usual_mode,
+        has_transit_pass: state.has_transit_pass === "yes" ? 1 : 0,
+        car_access: state.car_access
+      });
+    }
+  }
+  return rows;
+}
+
+function rowsToCsv(rows) {
+  const cols = Object.keys(rows[0]);
+  const lines = [cols.join(",")];
+  for (const r of rows) {
+    lines.push(cols.map(k => `"${String(r[k]).replace(/"/g, '""')}"`).join(","));
+  }
+  return lines.join("\n");
+}
+
+function downloadCsv() {
+  try {
+    const rows = buildLongRows();
+    const csvContent = "\uFEFF" + rowsToCsv(rows);
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `dce_response_${state.resp_id}.csv`;
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1500);
+  } catch (err) {
+    alert("Download error: " + err.message);
+  }
+}
+
+async function submitSurvey() {
+  if (state.submitting) return;
+  state.submitting = true;
+  render();
+  const rows = buildLongRows();
+  if (SUBMIT_ENDPOINT) {
+    try {
+      await fetch(SUBMIT_ENDPOINT, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ resp_id: state.resp_id, rows })
+      });
+      state.submitted_ok = true;
+    } catch (e) {
+      state.submit_err = String(e);
+    }
+  }
+  state.submitting = false;
+  state.step = 12;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  render();
+}
+
+function restartSurvey() {
+  assignedBlock = (forcedBlock === 1 || forcedBlock === 2) ? forcedBlock : (Math.random() < 0.5 ? 1 : 2);
+  blockCards = CARDS.filter(c => c.block === assignedBlock);
+  state = {
+    resp_id: "R_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+    started_at: Date.now(), step: 0, consent: false, in_france: "", city_group: "", city_text: "",
+    cheap_talk_ack: false, choices: {}, card_rts: {}, card_entered_at: null,
+    env: [null, null, null, null], age: "", gender: "", budget_band: "", usual_mode: "",
+    has_transit_pass: "", car_access: "", submitted_ok: false, submit_err: ""
+  };
+  render();
+}
+
+function render() {
+  const t = I18N[lang];
+  const app = document.getElementById("app");
+  const pct = Math.min(100, Math.round((state.step / 12) * 100));
+  document.getElementById("progressBar").style.width = pct + "%";
+
+  const testBadge = showTestTools ? `<div class="badge-test">ADMIN TEST MODE · Block ${assignedBlock}</div>` : "";
+
+  if (state.step === 0) {
+    app.innerHTML = `
+      ${testBadge}
+      <h1>${t.welcomeH1}</h1>
+      <p>${t.welcomeP1}</p>
+      <p class="small">${t.welcomeP2}</p>
+      <div class="form-group">
+        <label class="check-row">
+          <input type="checkbox" ${state.consent ? 'checked' : ''} onchange="state.consent=this.checked" />
+          <span>${t.consentLabel}</span>
+        </label>
+      </div>
+      <div class="form-group">
+        <label class="q-label">${t.q1a}</label>
+        <select onchange="state.in_france=this.value">
+          <option value="">${t.selectPlaceholder}</option>
+          <option value="yes" ${state.in_france==='yes'?'selected':''}>${t.yes}</option>
+          <option value="no" ${state.in_france==='no'?'selected':''}>${t.no}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="q-label">${t.q1b}</label>
+        <select onchange="state.city_group=this.value; render();">
+          <option value="">${t.selectPlaceholder}</option>
+          <option value="montpellier" ${state.city_group==='montpellier'?'selected':''}>${t.cityMtp}</option>
+          <option value="other_france" ${state.city_group==='other_france'?'selected':''}>${t.cityOtherFr}</option>
+          <option value="outside_france" ${state.city_group==='outside_france'?'selected':''}>${t.cityAbroad}</option>
+        </select>
+      </div>
+      ${state.city_group === 'other_france' || state.city_group === 'outside_france' ? `
+        <div class="form-group">
+          <input type="text" placeholder="${t.cityPlaceholder}" value="${state.city_text}" oninput="state.city_text=this.value" />
+        </div>
+      ` : ''}
+      <div class="err-msg" id="errBox"></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="goNext()">${t.startBtn}</button></div>
+    `;
+    return;
+  }
+
+  if (state.step === 1) {
+    app.innerHTML = `
+      <div class="step-tag">${t.calTag}</div>
+      <h2>${t.calH2}</h2>
+      <p>${t.calP1}</p>
+      <div class="ademe-box">
+        <strong>${t.ademeTitle}</strong>
+        <div class="ademe-grid">
+          <div class="ademe-item low"><div class="small">${t.tramLbl}</div><div class="val">21.5 g CO₂e</div><div class="small">4.3 g/pkm</div></div>
+          <div class="ademe-item"><div class="small">${t.evLbl}</div><div class="val">335 g CO₂e</div><div class="small">67 g/pkm</div></div>
+          <div class="ademe-item"><div class="small">${t.carLbl}</div><div class="val">~710 g CO₂e</div><div class="small">~142 g/pkm</div></div>
+        </div>
+      </div>
+      <div class="cheap-talk">${t.cheapTalk}</div>
+      <label class="check-row">
+        <input type="checkbox" ${state.cheap_talk_ack ? 'checked' : ''} onchange="state.cheap_talk_ack=this.checked" />
+        <span>${t.calAck}</span>
+      </label>
+      <div class="err-msg" id="errBox"></div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goBack()">${t.prevBtn}</button>
+        <button class="btn btn-primary" onclick="goNext()">${t.beginCards}</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.step >= 2 && state.step <= 9) {
+    const cardIdx = state.step - 2;
+    const card = blockCards[cardIdx];
+    const sel = state.choices[card.card_id] || "";
+    app.innerHTML = `
+      <div class="step-tag">${t.cardTag(cardIdx + 1)}</div>
+      <h2>${t.cardPrompt}</h2>
+      <div class="cards-grid">
+        ${renderOptionCard("A", card.A, sel === "A", t)}
+        ${renderOptionCard("B", card.B, sel === "B", t)}
+      </div>
+      <div class="optout-card ${sel === 'OptOut' ? 'selected' : ''}" onclick="selectChoice('OptOut')">
+        <div>
+          <div style="font-weight:700">${t.optOutTitle}</div>
+          <div class="small">${t.optOutSub}</div>
+        </div>
+        <span class="radio-dot"></span>
+      </div>
+      <div class="err-msg" id="errBox"></div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goBack()">${t.prevBtn}</button>
+        <button class="btn btn-primary" onclick="goNext()">${t.nextBtn}</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.step === 10) {
+    const itemsHtml = t.envItems.map((txt, idx) => `
+      <div class="likert-item">
+        <div style="font-weight:600; font-size:0.93rem;">${idx + 1}. ${txt}</div>
+        <div class="likert-scale">
+          ${[1,2,3,4,5].map(v => `
+            <button type="button" class="likert-btn ${state.env[idx]===v?'selected':''}" onclick="setLikert(${idx},${v})">${v}</button>
+          `).join('')}
+        </div>
+        <div class="likert-anchors"><span>${t.likertLow}</span><span>${t.likertHigh}</span></div>
+      </div>
+    `).join("");
+
+    app.innerHTML = `
+      <div class="step-tag">${t.envTag}</div>
+      <h2>${t.envH2}</h2>
+      ${itemsHtml}
+      <div class="err-msg" id="errBox"></div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goBack()">${t.prevBtn}</button>
+        <button class="btn btn-primary" onclick="goNext()">${t.nextBtn}</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.step === 11) {
+    const mkOpts = (pairs, cur) =>
+      `<option value="">${t.selectPlaceholder}</option>` +
+      pairs.map(([k, v]) => `<option value="${k}" ${cur===k?'selected':''}>${v}</option>`).join("");
+
+    app.innerHTML = `
+      <div class="step-tag">${t.socTag}</div>
+      <h2>${t.socH2}</h2>
+      <div class="form-group">
+        <label class="q-label">${t.qAge}</label>
+        <input type="number" min="16" max="75" value="${state.age}" oninput="state.age=this.value" placeholder="22" />
+      </div>
+      <div class="form-group">
+        <label class="q-label">${t.qGender}</label>
+        <select onchange="state.gender=this.value">${mkOpts(t.genders, state.gender)}</select>
+      </div>
+      <div class="form-group">
+        <label class="q-label">${t.qBudget}</label>
+        <select onchange="state.budget_band=this.value">${mkOpts(t.budgets, state.budget_band)}</select>
+      </div>
+      <div class="form-group">
+        <label class="q-label">${t.qMode}</label>
+        <select onchange="state.usual_mode=this.value">${mkOpts(t.modes, state.usual_mode)}</select>
+      </div>
+      <div class="form-group">
+        <label class="q-label">${t.qPass}</label>
+        <select onchange="state.has_transit_pass=this.value">
+          <option value="">${t.selectPlaceholder}</option>
+          <option value="yes" ${state.has_transit_pass==='yes'?'selected':''}>${t.yes}</option>
+          <option value="no" ${state.has_transit_pass==='no'?'selected':''}>${t.no}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="q-label">${t.qCar}</label>
+        <select onchange="state.car_access=this.value">${mkOpts(t.cars, state.car_access)}</select>
+      </div>
+      <div class="err-msg" id="errBox"></div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goBack()" ${state.submitting ? 'disabled' : ''}>${t.prevBtn}</button>
+        <button class="btn btn-primary" onclick="goNext()" ${state.submitting ? 'disabled' : ''}>${state.submitting ? (lang === 'fr' ? 'Envoi...' : 'Submitting...') : t.submitBtn}</button>
+      </div>
+    `;
+    return;
+  }
+
+  // Step 12: Done (regular respondents ONLY see thank-you screen; zero download button or data access)
+  app.innerHTML = `
+    <h1>${t.doneH1}</h1>
+    <p>${t.doneP1}</p>
+    ${showTestTools ? `
+      <div class="ademe-box">
+        <div class="small" style="color:var(--ink); margin-bottom:10px;">${t.doneLocalNote}</div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn btn-green" onclick="downloadCsv()">${t.dlBtn}</button>
+          <button class="btn btn-secondary" onclick="restartSurvey()">${t.restartBtn}</button>
+        </div>
+      </div>
+    ` : ''}
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
