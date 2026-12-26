@@ -401,7 +401,7 @@ const I18N = {
     startBtn: "Continuer",
     calTag: "Mise en situation (trajet de 5 km)",
     calH2: "Avant de commencer les 8 cartes de choix",
-    calP1: "Imaginez effectuer un aller simple typique de 5 km en ville (entre votre logement, le campus et le centre-ville). Sur chaque carte, vous comparez deux options de trajet (Option A et Option B) ainsi que votre habitude actuelle.",
+    calP1: "Imaginez effectuer un aller simple typique de 5 km en ville (entre votre logement, le campus et le centre-ville). Sur chaque carte, vous comparez deux options de trajet (Option A et Option B) et choisissez celle que vous préférez.",
     ademeTitle: "Repères officiels ADEME Base Empreinte® pour un trajet de 5 km :",
     tramLbl: "Tramway", evLbl: "Voiture électrique (solo)", carLbl: "Voiture thermique (solo)",
     cheapTalk: "Conseil important : dans les questionnaires hypothétiques, on a parfois tendance à choisir l'option la plus « verte » même si l'on n'accepterait pas ce prix ou ce temps dans la vraie vie. Répondez en pensant à votre vrai budget étudiant et à vos horaires de cours !",
@@ -448,7 +448,7 @@ const I18N = {
     cars: [["no_license","Pas de permis"],["license_no_car","Permis sans accès régulier à une voiture"],["license_car","Permis avec accès régulier à une voiture"]],
     submitBtn: "Envoyer mes réponses",
     errRequired: "Veuillez répondre à tous les champs obligatoires avant de continuer.",
-    errChoice: "Veuillez sélectionner Option A, Option B ou votre habitude actuelle.",
+    errChoice: "Veuillez sélectionner Option A ou Option B.",
     doneH1: "Merci beaucoup pour votre participation !",
     doneP1: "Vos réponses anonymes ont bien été enregistrées.",
     doneLocalNote: "Mode local / prévisualisation (aucun serveur distant configuré) : vous pouvez télécharger le CSV au format long prêt pour le script R survival::clogit.",
@@ -470,7 +470,7 @@ const I18N = {
     startBtn: "Continue",
     calTag: "Travel scenario (5 km trip)",
     calH2: "Before starting the 8 choice cards",
-    calP1: "Imagine making a typical 5 km one-way urban trip (between home, campus, and city center). On each card, compare two travel options (Option A and Option B) alongside your usual travel habit.",
+    calP1: "Imagine making a typical 5 km one-way urban trip (between home, campus, and city center). On each card, compare two travel options (Option A and Option B) and pick the one you prefer.",
     ademeTitle: "Official ADEME Base Empreinte® benchmarks for a 5 km trip:",
     tramLbl: "Tramway", evLbl: "Solo electric car", carLbl: "Solo thermal car",
     cheapTalk: "Important reminder: in hypothetical surveys, people sometimes choose the 'greenest' option even when they would not pay that price or time in real life. Please answer based on your real monthly budget and class schedule!",
@@ -517,7 +517,7 @@ const I18N = {
     cars: [["no_license","No driver's license"],["license_no_car","License without regular car access"],["license_car","License with regular car access"]],
     submitBtn: "Submit my answers",
     errRequired: "Please answer all required fields before continuing.",
-    errChoice: "Please select Option A, Option B, or your usual travel habit.",
+    errChoice: "Please select Option A or Option B.",
     doneH1: "Thank you very much for participating!",
     doneP1: "Your anonymous responses have been recorded.",
     doneLocalNote: "Local / preview mode (no remote endpoint configured): you can download the long-format CSV ready for your R survival::clogit script.",
@@ -666,8 +666,7 @@ function buildLongRows() {
     const rt = state.card_rts[c.card_id] || 0;
     const alts = [
       { alt: "A", o: c.A, opt_out: 0 },
-      { alt: "B", o: c.B, opt_out: 0 },
-      { alt: "OptOut", o: { co2: 0, cost: 0, time: 0, wait: 0, crowded: 0 }, opt_out: 1 }
+      { alt: "B", o: c.B, opt_out: 0 }
     ];
     for (const item of alts) {
       rows.push({
@@ -859,13 +858,6 @@ function render() {
       <div class="cards-grid">
         ${renderOptionCard("A", card.A, sel === "A", t)}
         ${renderOptionCard("B", card.B, sel === "B", t)}
-      </div>
-      <div class="optout-card ${sel === 'OptOut' ? 'selected' : ''}" onclick="selectChoice('OptOut')">
-        <div>
-          <div style="font-weight:700">${t.optOutTitle}</div>
-          <div class="small">${t.optOutSub}</div>
-        </div>
-        <span class="radio-dot"></span>
       </div>
       <div class="err-msg" id="errBox"></div>
       <div class="btn-row">
