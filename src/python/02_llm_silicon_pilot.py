@@ -1,10 +1,12 @@
 """
 02_llm_silicon_pilot.py
-Drop-in Silicon-Sampling Pilot Harness for the Urban Mobility CO2 Disclosure DCE.
-Generates structured student personas (budget, commuting mode, environmental awareness),
-queries any OpenAI-compatible LLM endpoint for strict JSON choices on the 16 choice cards
-(data/choice_cards_16.csv), and exports a long-format CSV matching the exact schema
-expected by src/r/01_design_audit_and_power.R (survival::clogit).
+Pre-Fielding Survey-Flow & Schema Dry-Run Harness (LLM Silicon Pilot) for the Urban Mobility CO2 Disclosure DCE.
+Generates 2x2 balanced synthetic student personas (environmental awareness x choice block) to stress-test
+questionnaire wording, JSON response parsing, and long-format CSV schema compatibility with
+src/r/01_design_audit_and_power.R (survival::clogit) prior to human survey deployment.
+
+Note: This harness is strictly for pre-launch prompt and data-schema dry-runs; formal WTP and VOT
+estimation must rely exclusively on real human survey respondents.
 
 Zero third-party dependencies (uses Python 3 standard library only).
 
@@ -52,10 +54,12 @@ def generate_personas(n: int, seed: int = 2026) -> List[dict]:
     modes = ["tram/bus pass", "bicycle/walking", "occasional car"]
     personas = []
     for i in range(1, n + 1):
+        # 2x2 balanced stratification so high_aware and block are orthogonal (zero collinearity)
         high_aware = 1 if i % 2 == 0 else 0
+        block = 1 if ((i - 1) // 2) % 2 == 0 else 2
         personas.append({
             "resp_id": i,
-            "block": 1 if i % 2 == 1 else 2,
+            "block": block,
             "age": rng.randint(19, 25),
             "budget": rng.choice(budgets),
             "usual_mode": rng.choice(modes),

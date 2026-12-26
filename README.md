@@ -4,9 +4,10 @@
 [![Python](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**Author:** Qian LUO (First Author)  
+**Author:** Qian LUO  
 **Affiliation:** M.Sc. in Public Policy and Environmental Economics, Université de Montpellier  
-**Associated Study:** *"Speed, budget, or carbon footprint? University students' preferences for $\text{CO}_2$ emission information in daily urban mobility: a discrete choice experiment"* (Fall 2026, Ongoing)
+**Course Context:** Group study with Faïda and Zuoda Wu (*Choice Experiment*, Instructor: Prof. Thierry Blayac, Fall 2026); this repository documents my individual pre-fielding design audit, Monte Carlo power simulations, and econometric pipeline.  
+**Associated Study:** *"Speed, budget, or carbon footprint? University students' preferences for $\text{CO}_2$ emission information in daily urban mobility: a discrete choice experiment"* (Ongoing)
 
 ---
 
@@ -16,9 +17,9 @@ Before fielding a stated-preference survey on university campuses, rigorous expe
 
 1. **Mathematical Design Audit (`src/r/01_design_audit_and_power.R`)**: Checks attribute-level balance across blocks, full column rank, strict dominance violations across all 16 cards, and analytical MNL D-error.
 2. **Monte Carlo Power Curve & Conditional Logit Parameter Recovery**: Evaluates minimum required survey sample sizes ($N = 80 \dots 320$) under calibrated Random Utility Maximization (RUM) priors and estimates Conditional Logit (`survival::clogit`) with Krinsky–Robb 95% confidence intervals for marginal Willingness to Pay (WTP) and Value of Travel Time (VOT).
-3. **Drop-In LLM Silicon-Sampling Harness (`src/python/02_llm_silicon_pilot.py`)**: Zero-dependency Python interface for running structured LLM persona pilots on the exact same 16 cards, exporting choice CSVs in the identical schema consumed by the R econometric script.
+3. **Pre-Fielding LLM Schema & Prompt Dry-Run Harness (`src/python/02_llm_silicon_pilot.py`)**: Zero-dependency Python harness using 2×2 balanced synthetic personas (`high_aware` × `block`, strictly orthogonal) to stress-test questionnaire wording and CSV schema compatibility with the R econometric pipeline prior to deployment.
 
-> **Transparency Note:** All econometric estimates in this pre-fielding release are generated from calibrated synthetic RUM simulations (`data/synthetic_pilot_N240.csv`) to validate design efficiency and sample-size power prior to human survey deployment.
+> **Transparency & Scope Note:** All econometric estimates in this pre-fielding release are generated from calibrated synthetic RUM simulations (`data/synthetic_pilot_N240.csv`) to validate design efficiency and sample-size power prior to human survey deployment. Likewise, the optional LLM silicon-sampling script is intended strictly for pre-launch survey-flow and data-schema dry-runs; formal WTP and VOT estimates must come exclusively from real human respondents.
 
 ---
 
