@@ -939,10 +939,18 @@ function render() {
     return;
   }
 
-  // Step 12: Done (regular respondents ONLY see thank-you screen; zero download button or data access)
+  // Step 12: Done (regular respondents ONLY see thank-you screen + SurveySwap completion code; zero download button or data access)
   app.innerHTML = `
     <h1>${t.doneH1}</h1>
     <p>${t.doneP1}</p>
+    <div style="margin-top:16px; padding:12px 14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; font-size:0.86rem; color:#334155;">
+      <div style="font-weight:700; margin-bottom:4px;">${lang === 'fr' ? 'Utilisateurs SurveySwap.io :' : 'For SurveySwap.io participants:'}</div>
+      <div>The following code gives you Karma that can be used to get free research participants at SurveySwap.io.</div>
+      <div style="margin-top:6px;">
+        Go to: <a href="https://surveyswap.io/sr/7MV4-NJ65-DSZH" target="_blank" rel="noopener" style="color:#14365d; font-weight:600;">https://surveyswap.io/sr/7MV4-NJ65-DSZH</a>
+      </div>
+      <div style="margin-top:4px;">Or, alternatively, enter the code manually: <strong style="letter-spacing:0.04em;">7MV4-NJ65-DSZH</strong></div>
+    </div>
     ${showTestTools ? `
       <div class="ademe-box">
         <div class="small" style="color:var(--ink); margin-bottom:10px;">${t.doneLocalNote}</div>
